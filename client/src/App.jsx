@@ -5,7 +5,6 @@ import Login from "./Pages/Login.jsx";
 import Register from "./Pages/Register.jsx";
 import Dashboard from "./Pages/Dashboard.jsx";
 import Home from "./Pages/Home.jsx";
-import Messages from "./Pages/Messages.jsx";
 import Chats from "./Pages/Chats.jsx";
 import Users from "./Pages/Users.jsx";
 
@@ -26,7 +25,6 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />}>
           <Route index element={<Home />} />
-          <Route path="messages" element={<Messages />} />
           <Route path="users" element={<Users />} />
 
           <Route path="chats" element={<Chats />}>
