@@ -27,10 +27,6 @@ function Sidebar() {
                     Dashboard
                 </NavLink>
 
-                <NavLink to="/dashboard/messages" className={linkStyle}>
-                    Messages
-                </NavLink>
-
                 <NavLink to="/dashboard/chats" className={linkStyle}>
                     Chats
                 </NavLink>
