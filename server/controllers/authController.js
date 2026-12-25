@@ -14,6 +14,7 @@ const generateToken = (id, res) => {
         sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000
     });
+    return token;
 };
 
 
@@ -75,7 +76,7 @@ const login = async (req, res) => {
             return res.status(401).json({ message: "Invalid credentials" });
         }
 
-        generateToken(user._id, res);
+        const token = generateToken(user._id, res);
 
         res.status(200).json({
             message: "Login successful",
@@ -83,7 +84,8 @@ const login = async (req, res) => {
                 id: user._id,
                 name: user.name,
                 email: user.email
-            }
+            },
+            Token: token
         });
 
     } catch (error) {
