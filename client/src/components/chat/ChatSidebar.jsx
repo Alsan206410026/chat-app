@@ -1,9 +1,9 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
+import React from "react";
+import { NavLink } from "react-router-dom";
 
 function ChatSidebar() {
     return (
-        <div className="w-80 bg-white min-h-full p-4">
+        <div className="w-full h-full min-h-0 bg-white p-4 overflow-y-auto">
 
             <h2 className="text-xl font-semibold mb-6">
                 Chats
@@ -52,8 +52,9 @@ function ChatSidebar() {
                 </NavLink>
 
             </div>
+
         </div>
-    )
+    );
 }
 
-export default ChatSidebar
+export default ChatSidebar;

@@ -81,16 +81,31 @@ const login = async (req, res) => {
         res.status(200).json({
             message: "Login successful",
             user: {
-                id: user._id,
+                _id: user._id,
                 name: user.name,
                 email: user.email
             },
-            Token: token
         });
 
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+//logout a user
+const logout = async (req, res) => {
+    try {
+        res.clearCookie("token");
+
+        res.status(200).json({
+            message: "Logout successful"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Internal server error"
+        });
     }
 };
 
@@ -101,4 +116,4 @@ const getMe = async (req, res) => {
     });
 };
 
-module.exports = { register, login, getMe };
+module.exports = { register, login, getMe, logout };

@@ -4,6 +4,8 @@ const { createServer } = require("http");
 const { Server } = require("socket.io");
 const app = require("./app");
 const connectDB = require("./config/db.js");
+const initializeSocket = require("./socket/socket.js");
+const { setIO } = require("./socket/socketInstance.js");
 
 const server = createServer(app);
 
@@ -13,14 +15,8 @@ const io = new Server(server, {
         credentials: true
     }
 });
-
-io.on("connection", (socket) => {
-    console.log("User connected:", socket.id);
-
-    socket.on("disconnect", () => {
-        console.log("User disconnected:", socket.id);
-    });
-});
+setIO(io);
+initializeSocket(io);
 
 const startServer = async () => {
     await connectDB();
