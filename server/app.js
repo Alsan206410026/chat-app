@@ -15,6 +15,7 @@ app.use(cookieParser());
 app.use("/api/auth", require("./routes/authRoutes.js"));
 app.use("/api/users", require("./routes/userRoutes.js"));
 app.use("/api/connections", require("./routes/connectionRoutes.js"));
+app.use("/api/messages", require("./routes/messageRoutes.js"));
 
 
 module.exports = app;

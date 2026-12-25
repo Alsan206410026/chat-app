@@ -1,14 +1,24 @@
 import React, { useContext } from 'react';
 import { AuthContext } from '../contex/AuthContext.jsx';
 import { useNavigate } from 'react-router-dom';
+import api from '../api/axios.js';
+import socket from '../socket/socket.js';
 
 function Logout() {
     const { setUser } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    const handleLogout = () => {
-        setUser(null);
-        navigate('/');
+    const handleLogout = async () => {
+        try {
+            await api.post("/auth/logout");
+
+            socket.disconnect();
+
+            setUser(null);
+            navigate('/');
+        } catch (error) {
+            console.log("Logout failed:", error);
+        }
     };
 
     return (
@@ -22,4 +32,3 @@ function Logout() {
 }
 
 export default Logout;
-

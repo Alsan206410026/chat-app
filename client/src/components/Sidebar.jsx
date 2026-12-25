@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import Logout from "./Logout";
 import { AuthContext } from "../contex/AuthContext";
@@ -9,13 +8,14 @@ function Sidebar() {
     const { user } = useContext(AuthContext);
 
     const linkStyle = ({ isActive }) =>
-        `block px-4 py-3 rounded-lg transition ${isActive
-            ? "bg-blue-600 text-white"
-            : "text-gray-300 hover:bg-gray-800 hover:text-white"
+        `block px-4 py-3 rounded-lg transition ${
+            isActive
+                ? "bg-blue-600 text-white"
+                : "text-gray-300 hover:bg-gray-800 hover:text-white"
         }`;
 
     return (
-        <aside className="w-64 h-screen bg-gray-900 text-white p-5">
+        <aside className="w-64 h-screen shrink-0 bg-gray-900 text-white p-5 overflow-y-auto">
 
             <h2 className="text-xl font-bold mb-8">
                 Chat App
@@ -37,6 +37,7 @@ function Sidebar() {
 
                 <div className="mt-4">
                     <Logout />
+
                     {user && (
                         <p className="mt-2 text-sm text-gray-400">
                             Logged in as: {user.name}
