@@ -13,6 +13,8 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use("/api/auth", require("./routes/authRoutes.js"));
+app.use("/api/users", require("./routes/userRoutes.js"));
+app.use("/api/connections", require("./routes/connectionRoutes.js"));
 
 
 module.exports = app;
