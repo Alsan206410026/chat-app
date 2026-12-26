@@ -1,5 +1,5 @@
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import api from "../../api/axios.js";
 import { useForm } from "react-hook-form";
 import { AuthContext } from "../../contex/AuthContext.jsx";
@@ -9,12 +9,14 @@ function ChatWindow({ userId }) {
 
     const [friend, setFriend] = useState(null);
     const [messages, setMessages] = useState([]);
-    const [totalMessages, setTotalMessages] = useState(0);
     const [loadingMessages, setLoadingMessages] = useState(false);
     const [sending, setSending] = useState(false);
 
     const { user } = useContext(AuthContext);
     const { register, handleSubmit, reset } = useForm();
+
+    // Store Current Conversation ID
+    const conversationIdRef = useRef(null);
 
 
     // Add Message Without Duplicates
@@ -23,12 +25,10 @@ function ChatWindow({ userId }) {
         setMessages((prev) => {
 
             const alreadyExists = prev.some(
-                (msg) => msg._id === newMessage._id
+                (msg) => String(msg._id) === String(newMessage._id)
             );
 
             if (alreadyExists) return prev;
-
-            setTotalMessages((count) => count + 1);
 
             return [...prev, newMessage];
         });
@@ -38,13 +38,17 @@ function ChatWindow({ userId }) {
     // Get Friend Details
     useEffect(() => {
 
+        let cancelled = false;
+
         const getFriend = async () => {
             try {
                 setFriend(null);
 
                 const response = await api.get(`/users/${userId}`);
 
-                setFriend(response.data.user);
+                if (!cancelled) {
+                    setFriend(response.data.user);
+                }
 
             } catch (error) {
                 console.log("Error fetching friend:", error);
@@ -53,39 +57,9 @@ function ChatWindow({ userId }) {
 
         if (userId) getFriend();
 
-    }, [userId]);
-
-
-    // Get Messages and Join Conversation
-    useEffect(() => {
-
-        const getMessages = async () => {
-
-            try {
-                setMessages([]);
-                setTotalMessages(0);
-                setLoadingMessages(true);
-
-                const response = await api.get(`/messages/${userId}`);
-
-                setMessages(response.data.messages);
-                setTotalMessages(response.data.totalMessages);
-
-                const conversationId = response.data.conversationId;
-
-                if (conversationId) {
-                    socket.emit("joinConversation", conversationId);
-                }
-
-            } catch (error) {
-                console.log("Error fetching messages:", error);
-
-            } finally {
-                setLoadingMessages(false);
-            }
+        return () => {
+            cancelled = true;
         };
-
-        if (userId) getMessages();
 
     }, [userId]);
 
@@ -94,6 +68,20 @@ function ChatWindow({ userId }) {
     useEffect(() => {
 
         const handleNewMessage = (newMessage) => {
+
+            const messageConversationId = String(
+                newMessage.conversation?._id ||
+                newMessage.conversation
+            );
+
+            // Check Current Conversation
+            if (
+                messageConversationId !==
+                String(conversationIdRef.current)
+            ) {
+                return;
+            }
+
             addMessage(newMessage);
         };
 
@@ -103,7 +91,98 @@ function ChatWindow({ userId }) {
             socket.off("newMessage", handleNewMessage);
         };
 
-    }, []);
+    }, [userId]);
+
+
+    // Get Messages and Join Conversation
+    useEffect(() => {
+
+        let cancelled = false;
+        let timer;
+
+        // Reset Current Chat
+        conversationIdRef.current = null;
+
+        setMessages([]);
+        setLoadingMessages(true);
+
+        const fetchMessages = async () => {
+
+            try {
+
+                const response = await api.get(`/messages/${userId}`);
+
+                if (cancelled) return true;
+
+                const {
+                    messages,
+                    conversationId
+                } = response.data;
+
+                setMessages(messages);
+
+                // Conversation Exists
+                if (conversationId) {
+
+                    conversationIdRef.current =
+                        String(conversationId);
+
+                    socket.emit(
+                        "joinConversation",
+                        conversationId
+                    );
+
+                    return true;
+                }
+
+                // Conversation Does Not Exist Yet
+                return false;
+
+            } catch (error) {
+
+                console.log("Error fetching messages:", error);
+
+                return false;
+            }
+        };
+
+
+        // Check Conversation Until It Exists
+        const checkConversation = async () => {
+
+            const conversationExists = await fetchMessages();
+
+            if (cancelled) return;
+
+            if (!conversationExists) {
+
+                timer = setTimeout(
+                    checkConversation,
+                    1500
+                );
+            }
+        };
+
+
+        const start = async () => {
+
+            await checkConversation();
+
+            if (!cancelled) {
+                setLoadingMessages(false);
+            }
+        };
+
+        if (userId) {
+            start();
+        }
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+
+    }, [userId]);
 
 
     // Send Message
@@ -122,13 +201,20 @@ function ChatWindow({ userId }) {
                 message
             });
 
-            addMessage(response.data.newMessage);
-
             const conversationId = response.data.conversationId;
 
-            if (conversationId) {
-                socket.emit("joinConversation", conversationId);
-            }
+            // Store Conversation ID
+            conversationIdRef.current =
+                String(conversationId);
+
+            // Join Conversation Room
+            socket.emit(
+                "joinConversation",
+                conversationId
+            );
+
+            // Add Message to UI
+            addMessage(response.data.newMessage);
 
             reset();
 
@@ -166,7 +252,7 @@ function ChatWindow({ userId }) {
                 </h2>
 
                 <p className="text-sm text-gray-500">
-                    Total Messages: {totalMessages}
+                    Total Messages: {messages.length}
                 </p>
 
             </div>

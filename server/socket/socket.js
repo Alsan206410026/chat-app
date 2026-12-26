@@ -37,9 +37,9 @@ const initializeSocket = (io) => {
 
         // Socket Disconnection
         socket.on("disconnect", (reason) => {
-    console.log("User disconnected:", socket.user._id);
-    console.log("Disconnect reason:", reason);
-});
+            console.log("User disconnected:", socket.user._id);
+            console.log("Disconnect reason:", reason);
+        });
 
     });
 
