@@ -1,16 +1,18 @@
-
 const Message = require("../models/Message.js");
 const Conversation = require("../models/Conversation.js");
 const { getIO } = require("../socket/socketInstance.js");
 
+
 // Send Message
 const sendMessage = async (req, res) => {
+
     try {
+
         const { receiver, message } = req.body;
 
         const io = getIO();
 
-        // Find existing conversation
+        // Find Existing Conversation
         let conversation = await Conversation.findOne({
             participants: {
                 $all: [req.user._id, receiver],
@@ -18,22 +20,25 @@ const sendMessage = async (req, res) => {
             }
         });
 
-        // Create conversation if it doesn't exist
+        // Create Conversation If It Does Not Exist
         if (!conversation) {
             conversation = await Conversation.create({
                 participants: [req.user._id, receiver]
             });
         }
 
-        // Save message inside conversation
+        // Save Message
         const newMessage = await Message.create({
             conversation: conversation._id,
             sender: req.user._id,
             message
         });
 
-        // Emit new message to conversation room
-        io.to(conversation._id.toString()).emit("newMessage", newMessage);
+        // Get Conversation Room ID
+        const roomId = conversation._id.toString();
+
+        // Emit New Message
+        io.to(roomId).emit("newMessage", newMessage);
 
         res.status(201).json({
             message: "Message sent successfully",
@@ -42,21 +47,26 @@ const sendMessage = async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+
+        console.log("Send message error:", error);
 
         res.status(500).json({
             message: "Internal server error"
         });
+
     }
+
 };
 
 
 // Get Messages
 const getMessages = async (req, res) => {
+
     try {
+
         const { userId } = req.params;
 
-        // Find conversation between logged-in user and selected user
+        // Find Conversation
         const conversation = await Conversation.findOne({
             participants: {
                 $all: [req.user._id, userId],
@@ -64,7 +74,6 @@ const getMessages = async (req, res) => {
             }
         });
 
-        // If conversation doesn't exist
         if (!conversation) {
             return res.status(200).json({
                 messages: [],
@@ -73,12 +82,12 @@ const getMessages = async (req, res) => {
             });
         }
 
-        // Get all messages from that conversation
+        // Get Messages
         const messages = await Message.find({
             conversation: conversation._id
         }).sort({ createdAt: 1 });
 
-        // Get total messages count
+        // Get Total Messages
         const totalMessages = await Message.countDocuments({
             conversation: conversation._id
         });
@@ -90,13 +99,17 @@ const getMessages = async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+
+        console.log("Get messages error:", error);
 
         res.status(500).json({
             message: "Internal server error"
         });
+
     }
+
 };
+
 
 module.exports = {
     sendMessage,

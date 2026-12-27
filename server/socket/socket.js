@@ -1,4 +1,3 @@
-
 const socketAuthMiddleware = require("../middleware/socketAuthMiddleware.js");
 const Conversation = require("../models/Conversation.js");
 
@@ -13,32 +12,65 @@ const initializeSocket = (io) => {
         console.log("User connected:", socket.user._id);
 
         // Join Conversation Room
-        socket.on("joinConversation", async (conversationId) => {
+        socket.on("joinConversation", async (conversationId, callback) => {
+
             try {
+
+                // Find Conversation and Check User
                 const conversation = await Conversation.findOne({
                     _id: conversationId,
                     participants: socket.user._id
                 });
 
                 if (!conversation) {
+
+                    if (callback) {
+                        callback({
+                            success: false,
+                            message: "Conversation not found"
+                        });
+                    }
+
                     return;
                 }
 
-                socket.join(conversationId);
+                // Convert Conversation ID to String
+                const roomId = conversation._id.toString();
 
-                console.log(
-                    `${socket.user._id} joined room: ${conversationId}`
-                );
+                // Join Room
+                await socket.join(roomId);
+
+                // Send Confirmation
+                if (callback) {
+                    callback({
+                        success: true,
+                        message: "Joined conversation room",
+                        conversationId: roomId
+                    });
+                }
 
             } catch (error) {
+
                 console.log("Join conversation error:", error);
+
+                if (callback) {
+                    callback({
+                        success: false,
+                        message: "Failed to join conversation"
+                    });
+                }
+
             }
+
         });
+
 
         // Socket Disconnection
         socket.on("disconnect", (reason) => {
+
             console.log("User disconnected:", socket.user._id);
             console.log("Disconnect reason:", reason);
+
         });
 
     });
