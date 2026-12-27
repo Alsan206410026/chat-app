@@ -90,6 +90,32 @@ function ChatWindow({ userId }) {
 
     }, [userId]);
 
+    // Rejoin Conversation After Refresh / Reconnect
+    useEffect(() => {
+
+        const joinRoom = () => {
+
+            const conversationId = conversationIdRef.current;
+
+            if (conversationId) {
+                socket.emit("joinConversation", conversationId);
+            }
+        };
+
+        socket.on("connect", joinRoom);
+        socket.connect();
+
+        // Socket Already Connected
+        if (socket.connected) {
+            joinRoom();
+        }
+
+        return () => {
+            socket.off("connect", joinRoom);
+        };
+
+    }, []);
+
     // Get Messages and Join Conversation
     useEffect(() => {
 

@@ -9,7 +9,7 @@ const initializeSocket = (io) => {
     // Socket Connection
     io.on("connection", (socket) => {
 
-        console.log("User connected:", socket.user._id);
+        console.log(`User connected: ${socket.user._id}`);
 
         // Join Conversation Room
         socket.on("joinConversation", async (conversationId, callback) => {
@@ -23,6 +23,8 @@ const initializeSocket = (io) => {
                 });
 
                 if (!conversation) {
+
+                    console.log(`User ${socket.user._id} tried to join non-existent conversation: ${conversationId}`);
 
                     if (callback) {
                         callback({
@@ -39,6 +41,7 @@ const initializeSocket = (io) => {
 
                 // Join Room
                 await socket.join(roomId);
+                console.log(`User ${socket.user._id} joined conversation room: ${roomId}`);
 
                 // Send Confirmation
                 if (callback) {
@@ -51,7 +54,7 @@ const initializeSocket = (io) => {
 
             } catch (error) {
 
-                console.log("Join conversation error:", error);
+                console.log(`User ${socket.user._id} failed to join conversation: ${error}`);
 
                 if (callback) {
                     callback({
@@ -68,8 +71,7 @@ const initializeSocket = (io) => {
         // Socket Disconnection
         socket.on("disconnect", (reason) => {
 
-            console.log("User disconnected:", socket.user._id);
-            console.log("Disconnect reason:", reason);
+            console.log(`User ${socket.user._id} disconnected: ${reason}`);
 
         });
 
