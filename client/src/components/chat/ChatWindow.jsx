@@ -18,22 +18,21 @@ function ChatWindow({ userId }) {
     // Store Current Conversation ID
     const conversationIdRef = useRef(null);
 
-
     // Add Message Without Duplicates
     const addMessage = (newMessage) => {
-
         setMessages((prev) => {
 
             const alreadyExists = prev.some(
                 (msg) => String(msg._id) === String(newMessage._id)
             );
 
-            if (alreadyExists) return prev;
+            if (alreadyExists) {
+                return prev;
+            }
 
             return [...prev, newMessage];
         });
     };
-
 
     // Get Friend Details
     useEffect(() => {
@@ -63,7 +62,6 @@ function ChatWindow({ userId }) {
 
     }, [userId]);
 
-
     // Listen for New Messages
     useEffect(() => {
 
@@ -74,7 +72,6 @@ function ChatWindow({ userId }) {
                 newMessage.conversation
             );
 
-            // Check Current Conversation
             if (
                 messageConversationId !==
                 String(conversationIdRef.current)
@@ -93,35 +90,28 @@ function ChatWindow({ userId }) {
 
     }, [userId]);
 
-
     // Get Messages and Join Conversation
     useEffect(() => {
 
         let cancelled = false;
         let timer;
 
-        // Reset Current Chat
         conversationIdRef.current = null;
 
         setMessages([]);
         setLoadingMessages(true);
 
         const fetchMessages = async () => {
-
             try {
 
                 const response = await api.get(`/messages/${userId}`);
 
                 if (cancelled) return true;
 
-                const {
-                    messages,
-                    conversationId
-                } = response.data;
+                const { messages, conversationId } = response.data;
 
                 setMessages(messages);
 
-                // Conversation Exists
                 if (conversationId) {
 
                     conversationIdRef.current =
@@ -135,19 +125,14 @@ function ChatWindow({ userId }) {
                     return true;
                 }
 
-                // Conversation Does Not Exist Yet
                 return false;
 
             } catch (error) {
-
                 console.log("Error fetching messages:", error);
-
                 return false;
             }
         };
 
-
-        // Check Conversation Until It Exists
         const checkConversation = async () => {
 
             const conversationExists = await fetchMessages();
@@ -155,14 +140,12 @@ function ChatWindow({ userId }) {
             if (cancelled) return;
 
             if (!conversationExists) {
-
                 timer = setTimeout(
                     checkConversation,
                     1500
                 );
             }
         };
-
 
         const start = async () => {
 
@@ -184,7 +167,6 @@ function ChatWindow({ userId }) {
 
     }, [userId]);
 
-
     // Send Message
     const onSubmit = async (data) => {
 
@@ -203,17 +185,14 @@ function ChatWindow({ userId }) {
 
             const conversationId = response.data.conversationId;
 
-            // Store Conversation ID
             conversationIdRef.current =
                 String(conversationId);
 
-            // Join Conversation Room
             socket.emit(
                 "joinConversation",
                 conversationId
             );
 
-            // Add Message to UI
             addMessage(response.data.newMessage);
 
             reset();
@@ -230,7 +209,6 @@ function ChatWindow({ userId }) {
         }
     };
 
-
     if (!friend) {
         return (
             <div className="h-full overflow-hidden p-4">
@@ -238,7 +216,6 @@ function ChatWindow({ userId }) {
             </div>
         );
     }
-
 
     return (
 
@@ -256,7 +233,6 @@ function ChatWindow({ userId }) {
                 </p>
 
             </div>
-
 
             {/* Messages - Scrollable */}
             <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4">
@@ -303,7 +279,6 @@ function ChatWindow({ userId }) {
                 )}
 
             </div>
-
 
             {/* Input - Fixed */}
             <form
